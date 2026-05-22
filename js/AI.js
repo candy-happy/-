@@ -33,7 +33,7 @@
 			count ++;
 			return {"value":evaluate(map, my, x, y)}; //局面评价函数; 
 	　	}
-	　	var moves = getMoves(map, x, y); //生成全部走法; 
+	　	var moves = getMoves(map, x, y, my); //生成全部走法; 
 	　	//这里排序以后会增加效率,暂时没排序，后面实现
 		for (var i=0; i < moves.length; i++) {
 			var move= moves[i];
@@ -66,7 +66,7 @@
 		return { "x":x, "y":y, "value":val }; 
 	}
 	//取得棋盘上所有棋子
-	var getMoves = function (map, x, y){
+	var getMoves = function (map, x, y, my){
 		var pur = arg.pur; //搜索范围
 		var moves = [];
 		var minX = x - pur;
@@ -83,8 +83,11 @@
 		var val,x,y
 		for (var i=minY; i<=maxY; i++){
 			for (var n=minX; n<=maxX; n++){
-				var m = map[i][n];
-				if (m===0) {
+				if (map[i][n] === 0) {
+					// 禁手过滤（双方均适用）
+					if (play.isForbiddenPlayer(my) && play.isForbiddenOn(n, i, map, my)) {
+						continue;
+					}
 					moves.push({ x:n, y:i })
 				}
 			}
